@@ -586,11 +586,20 @@ describe("events page", () => {
     expect(screen.getByRole("heading", { name: "Datenschutzerklärung." })).toBeInTheDocument();
     expect(screen.getByText(/Wer ist verantwortlich für die Datenerfassung/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Impressum" })).toHaveAttribute("href", "/impressum");
+    expect(screen.queryByText("017687930541")).not.toBeInTheDocument();
+    expect(screen.queryByText("+49 178 1347146")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Telefonnummer anzeigen" }));
+    expect(screen.getByRole("link", { name: "+49 178 1347146" })).toHaveAttribute("href", "tel:+491781347146");
 
     privacyView.unmount();
     renderApp("/impressum");
     expect(screen.getByRole("heading", { name: "Impressum." })).toBeInTheDocument();
     expect(screen.getByText(/Vereinsregister: 400419/)).toBeInTheDocument();
+    expect(screen.queryByText(/Umsatzsteuer/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/53092\/91895/)).not.toBeInTheDocument();
+    expect(screen.queryByText("+49 178 1347146")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Telefonnummer anzeigen" }));
+    expect(screen.getByRole("link", { name: "+49 178 1347146" })).toHaveAttribute("href", "tel:+491781347146");
   });
 
   it("loads account details and the calendar chooser", async () => {
@@ -3297,5 +3306,52 @@ describe("events page", () => {
 
     await waitFor(() => expect(fullRatePayload).not.toBeNull());
     expect(fullRatePayload).toEqual({ annual_amount_cents: 5500 });
+  });
+});
+
+describe("donation page", () => {
+  it("shows the bank details and copies the IBAN", async () => {
+    const writeText = stubClipboard();
+    mockEvents([]);
+
+    renderApp("/spenden");
+
+    expect(await screen.findByRole("heading", { name: "Jetzt unterstützen." })).toBeInTheDocument();
+    expect(screen.getByText("DE22 6535 1260 0134 0575 34")).toBeInTheDocument();
+    expect(screen.getByText("SOLADES1BAL")).toBeInTheDocument();
+    expect(screen.getByText("Sparkasse Zollernalb")).toBeInTheDocument();
+    expect(screen.getByText("Spende SIA")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /GiroCode für eine Überweisung an/ })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "IBAN kopieren" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith("DE22 6535 1260 0134 0575 34"));
+    expect(await screen.findByText("IBAN kopiert.")).toBeInTheDocument();
+  });
+
+  it("updates the GiroCode for amounts, monthly mode and custom input", async () => {
+    mockEvents([]);
+
+    renderApp("/spenden");
+    await screen.findByRole("heading", { name: "Jetzt unterstützen." });
+
+    expect(screen.getByText("Betrag in der Banking-App eintragen")).toBeInTheDocument();
+    const fifty = screen.getByRole("button", { name: "50 €" });
+    fireEvent.click(fifty);
+    expect(fifty).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(/Überweisung über 50,00/)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /GiroCode für eine Überweisung über 50,00/ })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("link", { name: "Monatlich" }));
+    expect(await screen.findByText(/Dauerauftrag mit den/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "50 €" })).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Anderer Betrag" }));
+    const customInput = screen.getByPlaceholderText("z. B. 30,00");
+    fireEvent.change(customInput, { target: { value: "12,50" } });
+    expect(screen.getByText(/Überweisung über 12,50/)).toBeInTheDocument();
+
+    fireEvent.change(customInput, { target: { value: "abc" } });
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte gib einen gültigen Betrag ein");
+    expect(screen.getByText("Betrag in der Banking-App eintragen")).toBeInTheDocument();
   });
 });

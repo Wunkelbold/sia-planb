@@ -36,6 +36,7 @@ export function SiteHeader() {
         <Link className="header-nav__link" onClick={() => setMenuOpen(false)} to="/location">Location</Link>
         <Link className="header-nav__link" onClick={() => setMenuOpen(false)} to="/getraenkekarte">Getränke</Link>
         <Link className="header-nav__link" onClick={() => setMenuOpen(false)} to="/contact">Kontakt</Link>
+        <Link className="header-nav__link" onClick={() => setMenuOpen(false)} to="/spenden">Spenden</Link>
         {sessionQuery.data?.authenticated && sessionQuery.data.can_scan_tickets && (
           <Link className="header-nav__link" onClick={() => setMenuOpen(false)} to="/scanner">Scanner</Link>
         )}
@@ -82,6 +83,7 @@ export function SiteFooter() {
       </Link>
       <p>Studenteninitiative Albstadt e.V.</p>
       <nav aria-label="Rechtliche Informationen" className="site-footer__links">
+        <Link to="/spenden">Spenden</Link>
         <Link to="/datenschutz">Datenschutz</Link>
         <Link to="/impressum">Impressum</Link>
         <a href="https://sia-planb.de" rel="noreferrer" target="_blank">sia-planb.de <span aria-hidden="true">↗</span></a>

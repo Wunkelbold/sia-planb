@@ -44,6 +44,7 @@ import { ForgotPasswordPage, ResetPasswordPage } from "./pages/PasswordRecoveryP
 import { ContactPage, DrinkMenuPage, HomePage, LocationPage, VereinPage } from "./pages/PublicPages";
 
 const MemberFinancePage = lazy(() => import("./pages/FinancePages").then((module) => ({ default: module.MemberFinancePage })));
+const DonationPage = lazy(() => import("./pages/DonationPage").then((module) => ({ default: module.DonationPage })));
 
 function formatEventDate(value: string | null): string {
   if (!value) return "Termin folgt";
@@ -1437,6 +1438,7 @@ export default function App() {
       <Route element={<LocationPage />} path="/location" />
       <Route element={<DrinkMenuPage />} path="/getraenkekarte" />
       <Route element={<ContactPage />} path="/contact" />
+      <Route element={<Suspense fallback={<div className="detail-loading" role="status">Spendenseite wird geladen …</div>}><DonationPage /></Suspense>} path="/spenden" />
       <Route element={<LegalPage document="privacy" />} path="/datenschutz" />
       <Route element={<LegalPage document="imprint" />} path="/impressum" />
       <Route element={<ScannerPage />} path="/scanner" />

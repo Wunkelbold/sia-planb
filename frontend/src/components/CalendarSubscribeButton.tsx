@@ -3,6 +3,7 @@ import { useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { getCurrentSession } from "../api/events";
 import { getMyProfile } from "../api/profile";
+import { copyText } from "../lib/clipboard";
 
 interface CalendarSubscribeButtonProps {
   children: ReactNode;
@@ -10,28 +11,6 @@ interface CalendarSubscribeButtonProps {
 }
 
 type CalendarKind = "public" | "personal";
-
-async function copyText(text: string): Promise<void> {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return;
-    } catch {
-      // Fall through to the selection-based copy for browsers that deny clipboard access.
-    }
-  }
-
-  const input = document.createElement("textarea");
-  input.value = text;
-  input.setAttribute("readonly", "");
-  input.style.position = "fixed";
-  input.style.opacity = "0";
-  document.body.appendChild(input);
-  input.select();
-  const copied = document.execCommand("copy");
-  input.remove();
-  if (!copied) throw new Error("Clipboard access failed");
-}
 
 function absoluteCalendarUrl(path: string): string {
   return new URL(path, window.location.origin).toString();

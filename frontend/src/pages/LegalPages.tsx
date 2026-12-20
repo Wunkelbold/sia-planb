@@ -1,9 +1,31 @@
+import { useEffect, useRef } from "react";
+
 import privacyTemplate from "../../../sia-backend/flask-server/static/templates/datenschutz.html?raw";
 import imprintTemplate from "../../../sia-backend/flask-server/static/templates/impressum.html?raw";
 
 import { SiteFooter, SiteHeader } from "../components/SiteLayout";
 
 type LegalDocument = "privacy" | "imprint";
+
+const phoneChunks = ["+49", "178", "134", "7146"];
+
+function setupPhoneReveals(container: HTMLElement) {
+  for (const host of container.querySelectorAll<HTMLElement>("[data-legal-phone]")) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "legal-phone-reveal";
+    button.textContent = "Nummer anzeigen";
+    button.setAttribute("aria-label", "Telefonnummer anzeigen");
+    button.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.href = `tel:${phoneChunks.join("")}`;
+      link.className = "legal-phone-reveal__value";
+      link.textContent = [phoneChunks[0], phoneChunks[1], `${phoneChunks[2]}${phoneChunks[3]}`].join(" ");
+      button.replaceWith(link);
+    });
+    host.replaceChildren(button);
+  }
+}
 
 function legacyDocumentContent(template: string, title: string) {
   const content = template.match(/{% block content %}([\s\S]*?){% endblock %}/)?.[1] ?? "";
@@ -26,8 +48,13 @@ const documentDetails: Record<LegalDocument, { title: string; eyebrow: string; s
   },
 };
 
-export function LegalPage({ document }: { document: LegalDocument }) {
-  const details = documentDetails[document];
+export function LegalPage({ document: documentKind }: { document: LegalDocument }) {
+  const details = documentDetails[documentKind];
+  const contentRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (contentRef.current) setupPhoneReveals(contentRef.current);
+  }, [details.source]);
 
   return (
     <div className="site-shell">
@@ -40,6 +67,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
         <article
           className="legal-page__content"
           dangerouslySetInnerHTML={{ __html: details.source }}
+          ref={contentRef}
         />
       </main>
       <SiteFooter />

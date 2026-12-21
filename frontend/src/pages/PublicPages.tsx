@@ -200,7 +200,7 @@ export function VereinPage() {
           </p>
           <p>
             Bei uns bist du willkommen, egal ob du Ideen einbringen, mit anpacken oder einfach Teil der Gemeinschaft sein möchtest.
-            Aktive und passive Mitglieder gestalten den Verein offen und transparent. Kosten oder Verpflichtungen gibt es nicht.
+            Aktive und passive Mitglieder gestalten den Verein offen und transparent.
           </p>
           <div className="info-copy-card__actions">
             <Link className="participation-button" to="/register">Mitmachen</Link>
